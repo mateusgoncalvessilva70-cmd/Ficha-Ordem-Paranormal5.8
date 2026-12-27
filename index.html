@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha Ordem Paranormal 5.8</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">📜</div>
+      <div>
+        Ficha Ordem Paranormal
+        <small>5.8 · salvo por conta</small>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div id="auth-area">
+      <div id="login-btn"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="config-banner" class="banner hidden"></div>
+
+    <div id="account-banner" class="banner info hidden"></div>
+
+    <div id="not-logged-note" class="banner hidden"></div>
+
+    <div class="layout">
+      <!-- Sidebar: lista de fichas -->
+      <aside class="card">
+        <h2>Minhas Fichas</h2>
+        <button id="new-ficha" class="btn primary" style="width:100%;justify-content:center;">+ Nova Ficha</button>
+        <div id="ficha-list" class="list" style="margin-top:12px;"></div>
+      </aside>
+
+      <!-- Editor -->
+      <section>
+        <div id="editor-empty" class="card empty">
+          Selecione ou crie uma ficha para começar.
+        </div>
+        <div id="editor" class="hidden">
+          <div class="card">
+            <div class="grid cols-2">
+              <div class="field">
+                <label>Nome do Personagem</label>
+                <input id="f-nome" type="text" placeholder="Ex.: Arthur Lopes" />
+              </div>
+              <div class="field">
+                <label>Nome do Jogador</label>
+                <input id="f-jogador" type="text" placeholder="Seu nome" />
+              </div>
+              <div class="field">
+                <label>Origem</label>
+                <input id="f-origem" type="text" placeholder="Ex.: Universitário" />
+              </div>
+              <div class="field">
+                <label>Classe</label>
+                <select id="f-classe"></select>
+              </div>
+              <div class="field">
+                <label>Trilha / Paradigma</label>
+                <input id="f-trilha" type="text" placeholder="Ex.: Aniquilador" />
+              </div>
+              <div class="field">
+                <label>NEX (%)</label>
+                <input id="f-nex" type="number" min="0" max="100" value="0" />
+              </div>
+            </div>
+            <div class="muted" style="margin-top:8px;">Patente: <b id="f-patente">Recruta</b></div>
+
+            <hr class="section-divider" />
+
+            <h3>Atributos</h3>
+            <div id="atributos" class="grid cols-5"></div>
+
+            <h3>Vida & Combate</h3>
+            <div class="grid cols-3">
+              <div class="field">
+                <label>PV (atual / máx)</label>
+                <div class="stat-row">
+                  <div class="stat"><div class="label">PV</div><div class="value"><input id="f-pv" type="number" min="0" /></div><div class="max">/ <span id="f-pvMax">20</span></div></div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Sanidade (atual / máx)</label>
+                <div class="stat"><div class="label">SAN</div><div class="value"><input id="f-san" type="number" min="0" /></div><div class="max">/ <span id="f-sanMax">20</span></div></div>
+              </div>
+              <div class="field">
+                <label>PE (atual / máx)</label>
+                <div class="stat"><div class="label">PE</div><div class="value"><input id="f-pe" type="number" min="0" /></div><div class="max">/ <span id="f-peMax">3</span></div></div>
+              </div>
+            </div>
+
+            <div class="grid cols-3" style="margin-top:12px;">
+              <div class="field">
+                <label>Defesa (base sugerida)</label>
+                <input id="f-defesa" type="number" min="0" />
+                <span class="muted" id="f-defesa-sug" style="font-size:11px;"></span>
+              </div>
+              <div class="field">
+                <label>Iniciativa (base sugerida)</label>
+                <input id="f-iniciativa" type="number" />
+                <span class="muted" id="f-iniciativa-sug" style="font-size:11px;"></span>
+              </div>
+              <div class="field">
+                <label>Deslocamento (m)</label>
+                <input id="f-desloc" type="number" min="0" value="9" />
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn small" id="btn-auto-stats">⚙ Preencher sugestões</button>
+            </div>
+
+            <hr class="section-divider" />
+
+            <h3>Perícias</h3>
+            <table class="data" id="pericias-table">
+              <thead>
+                <tr><th>Perícia</th><th>Atributo</th><th>Treinada</th><th>Bônus</th><th>Total</th></tr>
+              </thead>
+              <tbody id="pericias-body"></tbody>
+            </table>
+
+            <hr class="section-divider" />
+
+            <h3>Rituais</h3>
+            <table class="data" id="rituais-table">
+              <thead>
+                <tr><th>Nome</th><th>Elemento</th><th>Círculo</th><th>Execução</th><th>Alcance</th><th>Duração</th><th>Alvo</th><th></th></tr>
+              </thead>
+              <tbody id="rituais-body"></tbody>
+            </table>
+            <div class="row-actions"><button class="btn small" id="btn-add-ritual">+ Rituais</button></div>
+
+            <hr class="section-divider" />
+
+            <h3>Inventário</h3>
+            <table class="data" id="inventario-table">
+              <thead><tr><th>Item</th><th>Qtd</th><th>Descrição</th><th></th></tr></thead>
+              <tbody id="inventario-body"></tbody>
+            </table>
+            <div class="row-actions"><button class="btn small" id="btn-add-item">+ Item</button></div>
+
+            <hr class="section-divider" />
+
+            <h3>Anotações</h3>
+            <div class="field">
+              <textarea id="f-anotacoes" placeholder="Poderes, histórico, observações..."></textarea>
+            </div>
+
+            <div class="row-actions">
+              <button class="btn primary" id="btn-save">💾 Salvar ficha</button>
+              <button class="btn ghost" id="btn-duplicate">⧉ Duplicar</button>
+              <button class="btn danger" id="btn-delete">🗑 Excluir</button>
+              <button class="btn ghost" id="btn-download">⬇ Baixar JSON</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ficha.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
