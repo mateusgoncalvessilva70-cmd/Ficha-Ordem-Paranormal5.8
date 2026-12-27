@@ -1,42 +1,66 @@
-# Ficha Ordem Paranormal 5.8
+# Ficha Ordem Paranormal 5.8 — Agentes: Sobrevivendo ao Horror
 
-Aplicativo web de ficha de personagem para **Ordem Paranormal**, com **login pelo Gmail (Google)**
-para que as fichas sejam salvas **por conta** em vez de apenas por dispositivo.
+Ficha de personagem para Ordem Paranormal, em um único arquivo HTML.
 
-## Funcionalidades
-- Login com o Gmail via Google Identity Services.
-- Fichas salvas por conta (`sub` do Google) — cada jogador vê só as suas.
-- Modo "dispositivo" (sem login) continua disponível, isolado da conta.
-- Criação, edição, duplicação, exclusão e exportação (JSON) de fichas.
-- Cálculos automáticos: bônus de atributos, Defesa, Iniciativa, PV/PE/Sanidade sugeridos.
-- Perícias, rituais e inventário.
+## Como usar
 
-## Como rodar
-É um app estático (HTML/JS/CSS), sem build. Basta servir a pasta:
+Não precisa de instalação. Basta abrir `index.html` em um servidor local
+(o login do Google não funciona abrindo o arquivo direto do disco):
 
 ```bash
 python3 -m http.server 8080
-# abra http://localhost:8080
 ```
 
-## Ativar o login com Gmail
-1. Acesse <https://console.cloud.google.com/apis/credentials>.
-2. Crie um **OAuth 2.0 Client ID** do tipo **Aplicativo Web**.
-3. Em *Origens JavaScript autorizadas* adicione `http://localhost:8080` (e seu domínio, se publicar).
-4. Cole o Client ID em `assets/js/config.js` (`GOOGLE_CLIENT_ID`).
-5. Recarregue a página — o botão "Entrar com Google" aparece.
+Depois abra `http://localhost:8080`.
 
-Enquanto não configurar, o app funciona no modo dispositivo; ao fazer login, as fichas
-já salvas neste navegador são movidas para a conta.
+## Login com Google e fichas por conta
 
-## Estrutura
+Clique em **Entrar com Google** no topo da tela inicial. Depois de entrar:
+
+- As fichas são salvas no **Google Drive da sua conta**, numa pasta oculta que só este app acessa.
+  Elas aparecem em qualquer computador onde você entrar com a mesma conta.
+- Fichas criadas antes do login, neste navegador, são enviadas para a conta.
+- Ao reabrir a página, a conta é reconectada automaticamente.
+- **Sair** remove as fichas deste navegador. Elas continuam salvas na conta.
+- Se trocar de conta, as fichas da conta anterior não aparecem para a nova.
+
+Sem login, o app funciona normalmente e salva as fichas só neste navegador.
+
+### Configuração (uma vez, no Google Cloud)
+
+O `Client ID` já está em `assets/js/drive-sync.js`. Para que o login funcione
+no seu endereço, faça o seguinte no [Google Cloud Console](https://console.cloud.google.com/):
+
+1. **Ative a Google Drive API** no projeto: *APIs e serviços → Biblioteca → Google Drive API → Ativar*.
+2. Em *APIs e serviços → Credenciais*, abra o cliente OAuth (tipo *Aplicativo da Web*) e confira
+   que a origem onde você abre o app está em **Origens JavaScript autorizadas**, por exemplo:
+   - `http://localhost:8080`
+   - o endereço do seu site, se publicar (ex.: `https://seu-usuario.github.io`).
+   A origem precisa bater exatamente (esquema, domínio e porta).
+3. Em *Público-alvo* (tela de consentimento), enquanto o app estiver em modo *Teste*,
+   adicione os e-mails Gmail que vão usar o app em **Usuários de teste**.
+
+O escopo usado é `drive.appdata`, que só acessa a pasta oculta do próprio app.
+
+## Arquivos
+
+- `index.html` — a ficha completa (interface, regras e cálculos).
+- `assets/js/drive-sync.js` — login com Google e sincronização das fichas com o Drive.
+- `tests/drive-sync.test.js` — testes da sincronização, com um Google Drive simulado.
+
+## Testes
+
+```bash
+node --test tests/drive-sync.test.js
 ```
-index.html
-assets/
-  css/styles.css
-  js/config.js   (Client ID do Google)
-  js/auth.js     (login Google)
-  js/store.js    (persistência por conta)
-  js/ficha.js    (modelo e cálculos)
-  js/app.js      (interface)
-```
+
+Os testes não usam sua conta Google. Eles simulam o Drive e cobrem: envio no login,
+alterações e exclusões, download em outro computador, conflito entre versões,
+troca de conta e reconexão automática.
+
+## Limitações conhecidas
+
+- As fichas ficam guardadas também no navegador (cópia de trabalho). Se você editar sem
+  internet, as alterações são enviadas assim que a conexão voltar.
+- As anotações de **ameaças** (`ficha-ameacas-v1`) continuam só no navegador. Elas não são sincronizadas.
+- Não testei o login com uma conta Google real neste ambiente. Confirme no primeiro uso.
